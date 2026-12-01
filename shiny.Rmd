@@ -82,7 +82,7 @@ boroughs = nyc_airbnb |> distinct(borough) |> pull()
 
 # selectInput widget
 selectInput(
-  "borough_choice", 
+  inputId = "borough_choice", 
   label = h3("Select borough"),
   choices = boroughs, selected = "Manhattan")
 ```
@@ -107,9 +107,11 @@ min_price = nyc_airbnb |> distinct(price) |> min()
   
 # sliderInput widget
 sliderInput(
-  "price_range", 
+  inputId = "price_range", 
   label = h3("Choose price range"), 
-  min = min_price, max = max_price, value = c(100, 400))
+  min = min_price, 
+  max = max_price, 
+  value = c(100, 400))
 ```
 
 The last input widget we'll look at is `radioButtons`, which is helpful for getting users to select among several options. As with the preceeding inputs, add a chunk containing the code below to the sidebar and then update the `renderPrint` function to inspect the behavior of this widget. 
@@ -119,7 +121,7 @@ room_choice = nyc_airbnb |> distinct(room_type) |> pull()
 
 # radioButtons widget
 radioButtons(
-  "room_choice", 
+  inputId = "room_choice", 
   label = h3("Choose room type"),
   choices = room_choice, selected = "Entire home/apt")
 ```
@@ -181,7 +183,8 @@ renderPlotly({
   nyc_airbnb |> 
     filter(
       borough == input[["borough_choice"]], 
-      price %in% input[["price_range"]][1]:input[["price_range"]][2],
+			price <= input[["price_choice"]][2],
+			price >= input[["price_choice"]][1],
       room_type == input[["room_choice"]]) |>
     count(neighbourhood) |> 
     mutate(neighbourhood = fct_reorder(neighbourhood, n)) |> 
@@ -199,7 +202,8 @@ renderPlotly({
     nyc_airbnb |> 
     filter(
       borough == input[["borough_choice"]],
-      price %in% input[["price_range"]][1]:input[["price_range"]][2],
+			price <= input[["price_choice"]][2],
+			price >= input[["price_choice"]][1],
       room_type == input[["room_choice"]]) |>
     count(neighbourhood, sort = TRUE) |> 
     top_n(8) |> 
@@ -208,7 +212,8 @@ renderPlotly({
   nyc_airbnb |>
     filter(
       borough == input[["borough_choice"]],
-      price %in% input[["price_range"]][1]:input[["price_range"]][2],
+			price <= input[["price_choice"]][2],
+			price >= input[["price_choice"]][1],
       room_type == input[["room_choice"]]) |>
     inner_join(., common_neighborhoods, by = "neighbourhood") |> 
     plot_ly(y = ~price, color = ~neighbourhood, type = "box")
