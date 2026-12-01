@@ -11,7 +11,7 @@
 
 
 
-<title>Data Science Grab Bag</title>
+<title>Working with PHI</title>
 
 <script src="site_libs/header-attrs-2.32/header-attrs.js"></script>
 <script src="site_libs/jquery-3.6.0/jquery-3.6.0.min.js"></script>
@@ -29,6 +29,9 @@
        h6 {font-size: 12px;}
        code {color: inherit; background-color: rgba(0, 0, 0, 0.04);}
        pre:not([class]) { background-color: white }</style>
+<script src="site_libs/jqueryui-1.13.2/jquery-ui.min.js"></script>
+<link href="site_libs/tocify-1.9.1/jquery.tocify.css" rel="stylesheet" />
+<script src="site_libs/tocify-1.9.1/jquery.tocify.js"></script>
 <script src="site_libs/navigation-1.1/tabsets.js"></script>
 <link href="site_libs/highlightjs-9.12.0/default.css" rel="stylesheet" />
 <script src="site_libs/highlightjs-9.12.0/highlight.js"></script>
@@ -235,6 +238,69 @@ $(document).ready(function () {
 
 
 
+<style type="text/css">
+
+#TOC {
+  margin: 25px 0px 20px 0px;
+}
+@media (max-width: 768px) {
+#TOC {
+  position: relative;
+  width: 100%;
+}
+}
+
+@media print {
+.toc-content {
+  /* see https://github.com/w3c/csswg-drafts/issues/4434 */
+  float: right;
+}
+}
+
+.toc-content {
+  padding-left: 30px;
+  padding-right: 40px;
+}
+
+div.main-container {
+  max-width: 1200px;
+}
+
+div.tocify {
+  width: 20%;
+  max-width: 260px;
+  max-height: 85%;
+}
+
+@media (min-width: 768px) and (max-width: 991px) {
+  div.tocify {
+    width: 25%;
+  }
+}
+
+@media (max-width: 767px) {
+  div.tocify {
+    width: 100%;
+    max-width: none;
+  }
+}
+
+.tocify ul, .tocify li {
+  line-height: 20px;
+}
+
+.tocify-subheader .tocify-item {
+  font-size: 0.90em;
+}
+
+.tocify .list-group-item {
+  border-radius: 0px;
+}
+
+
+</style>
+
+
 
 </head>
 
@@ -242,6 +308,16 @@ $(document).ready(function () {
 
 
 <div class="container-fluid main-container">
+
+
+<!-- setup 3col/9col grid for toc_float and main content  -->
+<div class="row">
+<div class="col-xs-12 col-sm-4 col-md-3">
+<div id="TOC" class="tocify">
+</div>
+</div>
+
+<div class="toc-content col-xs-12 col-sm-8 col-md-9">
 
 
 
@@ -351,33 +427,147 @@ $(document).ready(function () {
 
 
 
-<h1 class="title toc-ignore">Data Science Grab Bag</h1>
+<h1 class="title toc-ignore">Working with PHI</h1>
 
 </div>
 
 
-<p>At the end of the year, we take suggestions for Extra Topics; each
-year there are a few that are important but not quite enough for a full
-lecture. So, now, we’ll cover a few of those:</p>
+<p>A lot of the work we do in public health needs to be public and
+transparent while also protecting data resources. Up to now, our
+workflows have all focused on making everything public. Here, I’ll
+discuss the modifications I’ve incorporated into my processes to balance
+these priorities. While these are not entirely necessary for projects
+using data that can be made public, I use them everywhere anyway – that
+way my habit protects data and departures from that are deliberate
+choices.</p>
+<div id="example" class="section level2">
+<h2>Example</h2>
+<p>The primary elements of my workflow are project organization and data
+security. I’ll start with project organization.</p>
+<div id="project-organization" class="section level3">
+<h3>Project organization</h3>
+<p>I name projects using <code>date_PI_project</code> – something like
+<code>202506_mendez_mfqpca</code> for a project stared in June 2025,
+lead by Alvaro Mendez-Civieta, and focusing on Multilevel Functional
+Quantile Principal Components. Projects directories include .rproj files
+and are git repos connected to GH.</p>
+<p>Most projects I start are organized into the following
+directories:</p>
 <ul>
-<li>Working with PHI
-<ul>
-<li>Why I wrote / use <a
-href="https://github.com/jeff-goldsmith/projectr">projectr</a></li>
-</ul></li>
-<li><a href="https://here.r-lib.org">here::here()</a> and a <a
-href="https://github.com/jennybc/here_here">discussion</a> of why it’s
-great</li>
-<li>Traditional statistical methods (or why everything is just
-regression)</li>
-<li>LLMs in data science</li>
+<li><p><code>analysis/</code>, which is intended to contain all the R
+Markdown files that implement the analyses for the project.</p></li>
+<li><p><code>data/</code> which is either be symbolic link to an
+external data directory, or a subdirectory. This often has relevant
+subfolders, like <code>raw/</code> and <code>processed/</code>.</p></li>
+<li><p><code>drafts/</code>, which contains all relevant paper
+drafts.</p></li>
+<li><p><code>results/</code>, which contains results exported by the
+analysis files.</p></li>
+<li><p><code>source/</code>, which contains bare scripts (typically
+containing functions sourced by the full analysis files).</p></li>
 </ul>
-<p>We’ll revisit some examples from the course, and also take a look at
-the data in this <a href="data/jury_data.zip">zip file</a> (described <a
-href="https://github.com/APM-Reports/jury-data">here</a>).</p>
-<p>For LLMs in data science, <a
-href="https://www.tandfonline.com/doi/full/10.1080/26939169.2024.2432397">this</a>
-could be useful reading?</p>
+<p>I keep all of these folders whether the project uses them or not. I
+try to avoid additional folders, but some projects need them (e.g.,
+<code>literature/</code> to keep track of papers that are relevant to
+the project and that I’m not storing anyway.)</p>
+</div>
+<div id="herehere" class="section level3">
+<h3><code>here::here</code></h3>
+<p>R Markdown files have an annoying behavior we’ve avoided up until
+now. In short, when you knit a .Rmd it assumes relative paths start from
+wherever the document lives – so if your .Rmd is in
+<code>analysis/</code>, you’d have to go up a level, then into
+<code>data/</code> and then load what you want. However, if you’re just
+running code from the chunks in the console, it assumes you’re in the
+project root directory – so you can just go straight into
+<code>data/</code> and get what you need. (Similar issues apply to
+saving to <code>results/</code> or loading from
+<code>source/</code>).</p>
+<p>This can be really frustrating, but <a
+href="https://github.com/jennybc/here_here"><code>here::here()</code></a>
+solves the issue. Basically, the function allows you to construct
+relative paths that <em>always</em> start from the project root
+directory (which is identified by looking for a .Rproj file in most
+cases). That is, <code>here::here("data", "fas_litters.csv")</code> will
+work whether you’re running code in the console or knitting a
+document.</p>
+<p>You can also modify the behavior of R Markdown files (in Global
+Options) to evaluate code chunks in the project directory, which
+alleviates most of the issues. But not everyone will have that same
+option set, and honestly at that point, just learn how
+<code>here::here()</code> works …</p>
+</div>
+</div>
+<div id="data-security" class="section level2">
+<h2>Data security</h2>
+<p>I take a variety of steps to protect data. These include project
+location; utilizing <code>.gitignore</code>; and how files access
+data.</p>
+<p>I never store project directories / repos in common cloud platforms –
+Dropbox, Box, Google Drive, etc – because it is too easy for these to
+upload files without you quite realizing it. If you’re using it
+carefully, this is much less likely to happen with GitHub. Take some
+necessary precautions and use GH as your (kind of surly) cloud-based
+storage for work projects. <strong><em>Putting data on a cloud platform,
+even if it’s not public, is a data breach.</em></strong></p>
+<p>Notably, in some settings you will have access to protected cloud
+platforms; CUIMC partners with Microsoft to enable secure OneDrive use,
+for example. But again … I just get a bit antsy with projects on the
+cloud.</p>
+<div id="gitignore" class="section level3">
+<h3><code>.gitignore</code></h3>
+<p>One of the first things I do to try to protect data is adding
+<code>data/</code> to the <code>.gitignore</code> file. You should also
+be ignoring <code>.Rdata</code> (and turning off the option to save the
+environment in each session).</p>
+</div>
+<div id="data" class="section level3">
+<h3><code>data/</code></h3>
+<p>We’ve used <code>data/</code> as a subdirectory throughout the
+course. In practice, I create a symbolic link – something like an alias
+– to a data directory located somewhere other than the project. That is,
+my project might live in <code>~/projects/202506_mendez_mfqpca</code>
+while the data live in <code>~/data/202506_mendez_mfqpca</code>, and a
+symbolic link connects the project to the data.</p>
+<p>Creating a symlink is pretty easy. In the terminal, you’ll use</p>
+<pre class="bash"><code>ln -s &lt;target_folder&gt; &lt;link_name&gt;</code></pre>
+<p>In the example above, in my project repo I’d run</p>
+<pre class="bash"><code>ln -s ~/data/202506_mendez_mfqpca data</code></pre>
+<p>After that, I can write code that uses <code>data/</code> as if it
+were a directory, even though it isn’t. That’s because R will access the
+contents of the linked folder. RStudio also lets you navigate into this
+folder. Really, once it’s set you’ll hardly notice anything
+different.</p>
+<p>This does create some extra oragnizational overhead, but it adds a
+layer of protection. Git and GitHub treat symlinks as a file which just
+has the path to the linked folder, but doesn’t try to monitor the
+contents of that folder. Suppose you rename your data folder to
+<code>data_new</code> but don’t update the <code>.gitignore</code> file.
+If you’re using a symlink, this doesn’t matter; if you’re including the
+data in your repo, you can very easily commit and push.</p>
+</div>
+</div>
+<div id="projectr" class="section level2">
+<h2><code>projectr</code></h2>
+<p>I use this workflow often enough that I created a package (<a
+href="https://github.com/jeff-goldsmith/projectr"><code>projectr</code></a>)
+to do the hard work. This is a stripped-down version of (<a
+href="https://github.com/workflowr/workflowr"><code>workflowr</code></a>)
+that does exactly what I want.</p>
+<p>Running</p>
+<pre class="r"><code>projectr::proj_start(
+  proj_dir = &quot;~/projects/202506_mendez_mfqpca&quot;, 
+  data_dir = &quot;~/data/202506_mendez_mfqpca&quot;)</code></pre>
+<p>will create the specified folders; add the subdirectories and .Rproj
+to the repo; create the symbolic link connecting folders; update the
+<code>.gitignore</code> file; structure the git repo; and make an
+initial commit. There’s also some handy information in the readme.</p>
+<p><code>projectr</code> also has an .Rmd template (File &gt; New File
+&gt; R Markdown &gt; From Template &gt; projectr::bare_rmd) that has all
+my preferences pre-loaded.</p>
+<p>(<a href="https://github.com/nt-williams/cabinets">cabinets</a> is
+another cool take on this!)</p>
+</div>
 
 <br><br>
 <footer>
@@ -387,6 +577,8 @@ could be useful reading?</p>
 </footer>
 
 
+</div>
+</div>
 
 </div>
 
@@ -419,6 +611,35 @@ $(document).ready(function () {
 
 <!-- code folding -->
 
+<script>
+$(document).ready(function ()  {
+
+    // temporarily add toc-ignore selector to headers for the consistency with Pandoc
+    $('.unlisted.unnumbered').addClass('toc-ignore')
+
+    // move toc-ignore selectors from section div to header
+    $('div.section.toc-ignore')
+        .removeClass('toc-ignore')
+        .children('h1,h2,h3,h4,h5').addClass('toc-ignore');
+
+    // establish options
+    var options = {
+      selectors: "h1,h2,h3",
+      theme: "bootstrap3",
+      context: '.toc-content',
+      hashGenerator: function (text) {
+        return text.replace(/[.\\/?&!#<>]/g, '').replace(/\s/g, '_');
+      },
+      ignoreSelector: ".toc-ignore",
+      scrollTo: 0
+    };
+    options.showAndHide = true;
+    options.smoothScroll = true;
+
+    // tocify
+    var toc = $("#TOC").tocify(options).data("toc-tocify");
+});
+</script>
 
 <!-- dynamically load mathjax for compatibility with self-contained -->
 <script>
